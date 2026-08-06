@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Home, Compass, Library, Search } from 'lucide-react';
-import { GlassSurface } from './ui/glass';
+import { GlassSurface, GlassButton } from '../ui/glass';
 import { cn } from '@/lib/utils';
 
 const navItems = [
