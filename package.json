@@ -41,7 +41,6 @@
     "tailwindcss": "^3.4.1",
     "eslint": "^8",
     "eslint-config-next": "^15.3.0",
-    "drizzle-kit": "^0.28.1",
-    "@types/node-vibrant": "^3.2.1"
+    "drizzle-kit": "^0.28.1"
   }
 }
