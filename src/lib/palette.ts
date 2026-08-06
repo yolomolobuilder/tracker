@@ -1,4 +1,4 @@
-import { extract } from 'node-vibrant';
+import Vibrant from 'node-vibrant';
 
 export interface ColorPalette {
   dominant: string;
@@ -16,9 +16,8 @@ export interface ColorPalette {
  */
 export async function extractPalette(imageUrl: string): Promise<ColorPalette | null> {
   try {
-    const vibrant = await extract(imageUrl);
-    
-    const swatches = vibrant.swatches;
+    const vibrant = new Vibrant(imageUrl);
+    const swatches = await vibrant.getPalette();
     
     if (!swatches || !swatches.Vibrant) {
       return null;
