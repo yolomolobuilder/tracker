@@ -1,3 +1,5 @@
+"use client";
+
 import { GlassSurface, GlassChip } from '@/components/ui/glass';
 import { AmbientBackground, useGlassLegibility } from '@/components/ui/ambient-background';
 
