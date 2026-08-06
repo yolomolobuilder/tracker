@@ -1,12 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { ReactNode } from 'react';
 import { motion, HTMLMotionProps } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
-interface GlassProps extends HTMLMotionProps<'div'> {
+interface GlassProps extends Omit<HTMLMotionProps<'div'>, 'children'> {
   variant?: 'base' | 'elevated' | 'inset' | 'floating';
   intensity?: 'sm' | 'md' | 'lg';
+  children?: ReactNode;
 }
 
 export const GlassSurface = React.forwardRef<HTMLDivElement, GlassProps>(
@@ -54,11 +55,12 @@ export const GlassSurface = React.forwardRef<HTMLDivElement, GlassProps>(
 GlassSurface.displayName = 'GlassSurface';
 
 // Button Variants
-interface GlassButtonProps extends HTMLMotionProps<'button'> {
+interface GlassButtonProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
   variant?: 'primary' | 'secondary' | 'icon';
   size?: 'sm' | 'md' | 'lg' | 'circle';
   active?: boolean;
   disabled?: boolean;
+  children?: ReactNode;
 }
 
 export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
@@ -121,10 +123,11 @@ export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>
 GlassButton.displayName = 'GlassButton';
 
 // Card Component
-interface GlassCardProps extends HTMLMotionProps<'div'> {
+interface GlassCardProps extends Omit<HTMLMotionProps<'div'>, 'children'> {
   imageSrc?: string;
   title?: string;
   subtitle?: string;
+  children?: ReactNode;
 }
 
 export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
@@ -165,8 +168,9 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
 GlassCard.displayName = 'GlassCard';
 
 // Chip Component
-interface GlassChipProps extends HTMLMotionProps<'span'> {
+interface GlassChipProps extends Omit<HTMLMotionProps<'span'>, 'children'> {
   active?: boolean;
+  children?: ReactNode;
 }
 
 export const GlassChip = React.forwardRef<HTMLSpanElement, GlassChipProps>(
@@ -196,9 +200,10 @@ export const GlassChip = React.forwardRef<HTMLSpanElement, GlassChipProps>(
 GlassChip.displayName = 'GlassChip';
 
 // Sheet/Modal Component
-interface GlassSheetProps extends HTMLMotionProps<'div'> {
+interface GlassSheetProps extends Omit<HTMLMotionProps<'div'>, 'children'> {
   isOpen?: boolean;
   onClose?: () => void;
+  children?: ReactNode;
 }
 
 export const GlassSheet = React.forwardRef<HTMLDivElement, GlassSheetProps>(
