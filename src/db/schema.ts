@@ -1,13 +1,13 @@
-import { pgTable, uuid, text, timestamp, jsonb, integer, boolean, index, varchar, doublePrecision, date, pgEnum } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, timestamp, integer, boolean, jsonb, pgEnum, index, uniqueIndex, varchar } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
 // Enums
 export const mediaType = pgEnum('media_type', ['movie', 'series', 'book', 'manga', 'recipe', 'custom']);
+export const personSource = pgEnum('person_source', ['tmdb', 'openlibrary', 'mangadex', 'local']);
+export const creditRole = pgEnum('credit_role', ['director', 'actor', 'writer', 'mangaka', 'artist', 'chef', 'creator']);
 export const itemStatus = pgEnum('item_status', ['backlog', 'in_progress', 'completed', 'dropped', 'paused']);
-export const creditRole = pgEnum('credit_role', ['director', 'actor', 'writer', 'producer', 'creator']);
-export const personSource = pgEnum('person_source', ['external', 'local']);
 
-// 1. Media Items (Core Content)
+// 1. Media Items (System Data + Cached API)
 export const mediaItems = pgTable('media_items', {
   id: uuid('id').primaryKey().defaultRandom(),
   type: mediaType('type').notNull(),
@@ -21,28 +21,27 @@ export const mediaItems = pgTable('media_items', {
   genres: text('genres').array(),
   certification: text('certification'),
   
-  // JSONB Fields for flexibility
+  // JSONB Fields
   metadata: jsonb('metadata').$type<Record<string, any>>().default({}),
   externalIds: jsonb('external_ids').$type<Record<string, any>>().default({}),
-  palette: jsonb('palette').$type<Record<string, any>>().default({}),
+  palette: jsonb('palette').$type<Record<string, string>>().default({}),
   
   fetchedAt: timestamp('fetched_at'),
   createdAt: timestamp('created_at').defaultNow(),
-  updatedAt: timestamp('updated_at').defaultNow(),
 }, (table) => ({
   typeIdx: index('media_type_idx').on(table.type),
-  titleIdx: index('media_title_idx').on(table.title),
+  searchIdx: index('media_search_idx').on(table.title),
 }));
 
-// 2. Persons (Actors, Directors, etc.)
+// 2. Persons (Creators/Actors)
 export const persons = pgTable('persons', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
   profilePath: text('profile_path'),
   bio: text('bio'),
   origin: text('origin'),
-  birthDate: date('birth_date'),
-  deathDate: date('death_date'),
+  birthDate: text('birth_date'),
+  deathDate: text('death_date'),
   source: personSource('source').default('local'),
   externalIds: jsonb('external_ids').$type<Record<string, any>>().default({}),
   createdAt: timestamp('created_at').defaultNow(),
@@ -50,7 +49,7 @@ export const persons = pgTable('persons', {
   nameIdx: index('person_name_idx').on(table.name),
 }));
 
-// 3. Credits (Junction Table)
+// 3. Credits (Junction)
 export const credits = pgTable('credits', {
   id: uuid('id').primaryKey().defaultRandom(),
   mediaId: uuid('media_id').references(() => mediaItems.id).notNull(),
@@ -63,13 +62,13 @@ export const credits = pgTable('credits', {
   personIdx: index('credit_person_idx').on(table.personId),
 }));
 
-// 4. User Items (User Progress & State)
+// 4. User Items (User Data - RLS Protected)
 export const userItems = pgTable('user_items', {
   id: uuid('id').primaryKey().defaultRandom(),
   userId: uuid('user_id').notNull(),
   mediaId: uuid('media_id').references(() => mediaItems.id).notNull(),
   status: itemStatus('status').default('backlog'),
-  rating: doublePrecision('rating'), // 0.5 to 5.0
+  rating: integer('rating'), // 0-50 (representing 0.5 - 5.0)
   notes: text('notes'),
   favorite: boolean('favorite').default(false),
   startedAt: timestamp('started_at'),
@@ -79,25 +78,26 @@ export const userItems = pgTable('user_items', {
   createdAt: timestamp('created_at').defaultNow(),
   updatedAt: timestamp('updated_at').defaultNow(),
 }, (table) => ({
-  userMediaIdx: index('user_media_unique_idx').on(table.userId, table.mediaId).unique(),
-  userIdx: index('user_items_user_idx').on(table.userId),
+  // FIXED: Using uniqueIndex instead of .unique()
+  userMediaIdx: uniqueIndex('user_media_unique_idx').on(table.userId, table.mediaId),
+  userStatusIdx: index('user_status_idx').on(table.userId, table.status),
 }));
 
 // Relations
-export const mediaItemsRelations = relations(mediaItems, ({ many }) => ({
+export const mediaRelations = relations(mediaItems, ({ many }) => ({
   credits: many(credits),
   userItems: many(userItems),
 }));
 
-export const personsRelations = relations(persons, ({ many }) => ({
+export const personRelations = relations(persons, ({ many }) => ({
   credits: many(credits),
 }));
 
-export const creditsRelations = relations(credits, ({ one }) => ({
+export const creditRelations = relations(credits, ({ one }) => ({
   media: one(mediaItems, { fields: [credits.mediaId], references: [mediaItems.id] }),
   person: one(persons, { fields: [credits.personId], references: [persons.id] }),
 }));
 
-export const userItemsRelations = relations(userItems, ({ one }) => ({
+export const userItemRelations = relations(userItems, ({ one }) => ({
   media: one(mediaItems, { fields: [userItems.mediaId], references: [mediaItems.id] }),
 }));
