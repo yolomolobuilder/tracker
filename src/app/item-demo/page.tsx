@@ -25,7 +25,7 @@ export default function ItemDemoPage() {
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-black text-white pb-24">
       {/* Ambient Background */}
-      <AmbientBackground src={MOCK_DATA.backdrop} dominantColor={MOCK_DATA.color} />
+      <AmbientBackground imageUrl={MOCK_DATA.backdrop} color={MOCK_DATA.color} />
 
       {/* Navigation */}
       <div className="absolute top-0 left-0 right-0 z-20 flex justify-between items-center p-6 PT-12">
